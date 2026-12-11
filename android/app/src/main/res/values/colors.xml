@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Same colours as the website (theme_color / background_color in the web manifest). -->
+    <color name="bar">#151921</color>
+    <color name="background">#0D1016</color>
+    <color name="accent">#F26B2F</color>
+</resources>

@@ -52,6 +52,17 @@ app.addHook('onSend', async (_req, reply) => {
 registerAuth(app);
 registerRoutes(app, feedbackOrigin ? FEEDBACK_URL : '');
 
+// The Android app (a Trusted Web Activity) shows this site without a browser bar only if the site names the
+// app's signing key here. ANDROID_CERT_SHA256 may list several fingerprints, separated by commas.
+const ANDROID_PACKAGE = process.env.ANDROID_PACKAGE || 'dk.maidev.card';
+const ANDROID_CERTS = (process.env.ANDROID_CERT_SHA256
+  || '8C:B9:1D:5F:0C:C0:81:30:C3:DD:88:D6:7B:89:3A:26:5B:47:0D:92:38:5D:8F:89:FB:43:7D:64:F1:89:41:F8')
+  .split(',').map((s) => s.trim().toUpperCase()).filter(Boolean);
+app.get('/.well-known/assetlinks.json', async (_req, reply) => reply.header('Cache-Control', 'public, max-age=3600').send([{
+  relation: ['delegate_permission/common.handle_all_urls'],
+  target: { namespace: 'android_app', package_name: ANDROID_PACKAGE, sha256_cert_fingerprints: ANDROID_CERTS },
+}]));
+
 await app.register(fastifyStatic, { root: MEDIA_DIR, prefix: '/media/', decorateReply: false, maxAge: '30d', immutable: true });
 
 if (CLIENT_DIR) {

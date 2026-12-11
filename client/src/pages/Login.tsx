@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { KeyRound, Layers, LogIn, UserPlus } from 'lucide-react';
+import { KeyRound, LogIn, UserPlus } from 'lucide-react';
 import { api, ApiError } from '../api.ts';
 import { lang, t } from '../i18n.ts';
 
@@ -46,7 +46,7 @@ export function Login() {
   return (
     <div className="login">
       <div className="login-box">
-        <div className="login-brand"><div className="brand-mark"><Layers size={22} /></div> Card</div>
+        <div className="login-brand"><img className="brand-mark" src="/favicon.svg" alt="" /> Card</div>
         <div className="panel login-panel">
           <h1>{mode === 'register' ? t('Create account') : t('Log in')}</h1>
           <p className="sub">{mode === 'register' ? t('Your cards and progress belong to this account only.') : t('Welcome back.')}</p>

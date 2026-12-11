@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { Link, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import {
-  BookOpen, ChartNoAxesColumn, Download, House, Languages, Layers, LogOut, Menu, MessageCircle, Moon, Plus, Search,
+  BookOpen, ChartNoAxesColumn, Download, House, Languages, LogOut, Menu, MessageCircle, Moon, Plus, Search,
   Settings as Cog, Sun, X,
 } from 'lucide-react';
 import type { Course } from '../../shared/types.ts';
@@ -108,7 +108,7 @@ function Shell() {
         <header className="topbar">
           <button className="icon-btn menu-toggle" onClick={() => setSide((s) => !s)} aria-label={t('Menu')}><Menu size={18} /></button>
           <Link to="/" className="brand">
-            <div className="brand-mark"><Layers size={18} /></div>
+            <img className="brand-mark" src="/favicon.svg" alt="" />
             <span>Card</span>
           </Link>
           <form className="search" onSubmit={(e) => { e.preventDefault(); nav(`/browse?q=${encodeURIComponent(query)}`); }}>
