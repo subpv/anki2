@@ -77,7 +77,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 }
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; color: var(--text); width: 214px; flex: none; }
 .brand:hover { text-decoration: none; }
-.brand-mark { width: 30px; height: 30px; border-radius: 9px; background: var(--accent); display: grid; place-items: center; color: #fff; }
+.brand-mark { width: 34px; height: 34px; display: block; flex: none; }
 .search { position: relative; flex: 1; max-width: 460px; }
 .search svg { position: absolute; left: 14px; top: 50%; translate: 0 -50%; color: var(--muted); pointer-events: none; }
 .search input {
@@ -408,7 +408,7 @@ pre.example { background: var(--bg); border: 1px solid var(--border); border-rad
 .login { min-height: 100%; display: grid; place-items: center; padding: 24px 16px; background: radial-gradient(1200px 600px at 50% -10%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 60%), var(--bg); }
 .login-box { width: 100%; max-width: 420px; display: flex; flex-direction: column; align-items: center; gap: 18px; }
 .login-brand { display: flex; align-items: center; gap: 12px; font-size: 26px; font-weight: 750; }
-.login-brand .brand-mark { width: 44px; height: 44px; border-radius: 12px; }
+.login-brand .brand-mark { width: 52px; height: 52px; }
 .login-panel { width: 100%; padding: 26px 24px; }
 .login-panel h1 { font-size: 24px; margin-top: 18px; }
 .login-panel .sub { margin-bottom: 18px; }

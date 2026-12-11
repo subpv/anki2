@@ -113,3 +113,14 @@ test('a made-up X-Forwarded-For does not get around the login limit', async () =
   }
   assert.equal(last, 429);
 });
+
+test('the Android app link file and the icons are public', async () => {
+  const r = await fetch(srv.url + '/.well-known/assetlinks.json');
+  assert.equal(r.status, 200);
+  const [link] = await r.json();
+  assert.equal(link.target.package_name, 'dk.maidev.card');
+  assert.match(link.target.sha256_cert_fingerprints[0], /^([0-9A-F]{2}:){31}[0-9A-F]{2}$/);
+  for (const f of ['/favicon.svg', '/icon-512.png', '/icon-maskable-512.png', '/manifest.webmanifest']) {
+    assert.equal((await fetch(srv.url + f, { redirect: 'manual' })).status, 200, f);
+  }
+});
