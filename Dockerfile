@@ -1,5 +1,7 @@
 # The full image has python3/make/g++, needed if better-sqlite3 has to compile from source.
 FROM node:22-bookworm AS build
+# Version shown in the app; the release workflow passes it from the Git tag.
+ARG APP_VERSION=""
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci

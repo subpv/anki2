@@ -11,6 +11,9 @@ jobs:
   test:
     runs-on: ubuntu-latest
     container: node:22-bookworm
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: https://gitea.com/actions/checkout@v4
       - run: npm ci

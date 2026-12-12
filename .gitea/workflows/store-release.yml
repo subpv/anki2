@@ -23,6 +23,14 @@ jobs:
     steps:
       - uses: https://gitea.com/actions/checkout@v4
         with: { fetch-depth: 0 }
+      # The checkout creates the tag without its message; fetch it so the release notes are the tag message.
+      - name: Tag mit Nachricht holen (= Release-Notizen)
+        env:
+          TAG: ${{ gitea.ref_name }}
+        run: |
+          git config --global --add safe.directory "$PWD"
+          git fetch --force origin "refs/tags/$TAG:refs/tags/$TAG"
+          echo "Notizen:"; git tag -l --format='%(contents)' "$TAG"
       - name: Java, Android-SDK, Hilfsskripte
         env:
           GITEA_TOKEN: ${{ secrets.RELEASE_TOKEN }}
@@ -54,7 +62,7 @@ jobs:
           export APP_VERSION_NAME="$v" APP_VERSION_CODE=$(( a*10000 + b*100 + ${c:-0} ))
           echo "Version $APP_VERSION_NAME, versionCode $APP_VERSION_CODE"
           export ANDROID_KEYSTORE_FILE="$RUNNER_TEMP/release.jks"
-          cd "$APP_DIR/android" && ./gradlew assembleRelease --no-daemon
+          cd "$APP_DIR/android" && chmod +x gradlew && ./gradlew assembleRelease --no-daemon
           rm -f "$RUNNER_TEMP/release.jks"
       - name: Ans Gitea-Release hängen
         env:
@@ -82,5 +90,6 @@ jobs:
           host="${SERVER#*://}"; host="${host%%/*}"
           image="$host/$(echo "$REPO" | tr '[:upper:]' '[:lower:]')"
           echo "$TOKEN" | docker login "$host" -u "$ACTOR" --password-stdin
-          docker build --build-arg ANDROID_CERT_SHA256="$ANDROID_CERT" -t "$image:latest" -t "$image:${TAG#v}" .
+          # Every layer stays far below Cloudflare's 100 MB upload limit (largest: about 48 MB, the Node base layer).
+          docker build --build-arg ANDROID_CERT_SHA256="$ANDROID_CERT" --build-arg APP_VERSION="${TAG#v}" -t "$image:latest" -t "$image:${TAG#v}" .
           docker push "$image:latest" && docker push "$image:${TAG#v}"
