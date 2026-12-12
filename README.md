@@ -165,7 +165,7 @@ login flow against a stub identity provider.
 - `client/` React app (Vite)
 - `shared/` types and the numeric/unit checker used by both
 - `android/` the Android app (Trusted Web Activity)
-- `store/` name, description, icon and screenshots for the BrochStore
+- `store/` name, description, icon and screenshots for the BrochStore; `node store/make-screenshots.mjs` (after `npm run build`) makes new screenshots with made-up example data
 - `.gitea/workflows/` tests, and the release build for tags `v*`
 
 ## Security

@@ -225,7 +225,7 @@ test('ready-made Danish deck imports once, into its own course', async () => {
   const first = (await api('/api/decks/danish-german-1000/import', { body: {} })).data;
   assert.equal(first.added, 1000);
   const course = (await api('/api/courses')).data.find((c: any) => c.id === first.courseId);
-  assert.equal(course.name, 'Danish');
+  assert.equal(course.name, 'Dänisch', 'German interface: German course name');
   assert.equal(course.counts.total, 2000, 'two cards per word');
 
   const again = (await api('/api/decks/danish-german-1000/import', { body: {} })).data;

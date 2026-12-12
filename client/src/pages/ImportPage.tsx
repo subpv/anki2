@@ -7,7 +7,7 @@ import { useApp } from '../App.tsx';
 import { MsgBox } from './SettingsPage.tsx';
 
 interface DeckInfo {
-  id: string; title: string; description: string; titleDe: string; descriptionDe: string; course: string; words: number; pictures: number;
+  id: string; title: string; description: string; titleDe: string; descriptionDe: string; course: string; courseDe: string; words: number; pictures: number;
 }
 interface Problem { index: number; type: string; code: string; field?: string }
 type Msg = { ok: boolean; text: string; courseId?: number } | null;
@@ -236,8 +236,13 @@ export function ImportPage() {
               <p className="hint">{t('{a} words, both directions · {b} with a picture', { a: d.words, b: d.pictures })}</p>
               <div className="actions">
                 <select value={deckTarget[d.id] ?? ''} onChange={(e) => setDeckTarget({ ...deckTarget, [d.id]: e.target.value })} aria-label={t('Course to add the deck to')}>
-                  <option value="">{courses?.some((c) => c.name === d.course) ? t('Course “{x}”', { x: d.course }) : t('New course “{x}”', { x: d.course })}</option>
-                  {courses?.filter((c) => c.name !== d.course).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                  {(() => {
+                    // The server puts the deck into the course with its German name (German interface) or its English name.
+                    const own = (lang === 'de' && d.courseDe) || d.course;
+                    const existing = courses?.find((c) => c.name === own || c.name === d.course);
+                    return <option value="">{existing ? t('Course “{x}”', { x: existing.name }) : t('New course “{x}”', { x: own })}</option>;
+                  })()}
+                  {courses?.filter((c) => c.name !== d.course && c.name !== ((lang === 'de' && d.courseDe) || d.course)).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
                 </select>
                 <button className="btn primary" disabled={busy === `deck-${d.id}`} onClick={() => addDeck(d)}>
                   {busy === `deck-${d.id}` ? t('Adding…') : t('Add deck')}

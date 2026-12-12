@@ -3,6 +3,7 @@
 # title_de: Dänisch → Deutsch: die 1000 wichtigsten Wörter
 # description_de: Die häufigsten dänischen Wörter plus Alltagswortschatz (Zahlen, Essen, Wohnen, Körper, Tiere), nach Wichtigkeit sortiert. Substantive mit en/et und deutschem Artikel; Notizen mit Plural, Verbformen und Gebrauch. Häufige Wörter haben ein Bild mit Hinweis-Knopf.
 # course: Danish
+# course_de: Dänisch
 #
 # Word order is based on the lemma frequency list of Det Danske Sprog- og Litteraturselskab
 # (DSL, https://dsl.dk, "De hyppigste ord i dansk", korpus.dsl.dk), used under DSL's open

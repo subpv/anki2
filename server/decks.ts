@@ -10,6 +10,7 @@ import type { VocabData } from '../shared/types.ts';
  *
  *   # title: Danish → German
  *   # course: Danish
+ *   # course_de: Dänisch
  *   word | meaning | picture | note
  *
  * Columns are separated by a tab, "|" or ";". Picture and note are optional; the picture is
@@ -17,6 +18,8 @@ import type { VocabData } from '../shared/types.ts';
  */
 export interface WordList {
   title: string; description: string; course: string; entries: VocabData[]; skipped: number;
+  /** German course name from "# course_de:", used when the interface is German. */
+  courseDe: string;
   /** German title/description from "# title_de:" / "# description_de:" lines. */
   titleDe: string; descriptionDe: string;
 }
@@ -28,7 +31,7 @@ export function parseWordList(text: string, fallbackTitle = 'Word list'): WordLi
     const line = raw.trim();
     if (!line) continue;
     if (line.startsWith('#')) {
-      const m = line.match(/^#\s*((?:title|description)(?:_de)?|course)\s*:\s*(.*)$/i);
+      const m = line.match(/^#\s*((?:title|description|course)(?:_de)?)\s*:\s*(.*)$/i);
       if (m) meta[m[1].toLowerCase()] = m[2].trim();
       continue;
     }
@@ -47,6 +50,7 @@ export function parseWordList(text: string, fallbackTitle = 'Word list'): WordLi
     title: meta.title || fallbackTitle,
     description: meta.description || '',
     course: meta.course || meta.title || fallbackTitle,
+    courseDe: meta.course_de || '',
     titleDe: meta.title_de || '',
     descriptionDe: meta.description_de || '',
     entries,
@@ -59,7 +63,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const DECKS_DIR = path.join(here, '..', 'decks');
 
 export interface DeckInfo {
-  id: string; title: string; description: string; titleDe: string; descriptionDe: string; course: string; words: number; pictures: number;
+  id: string; title: string; description: string; titleDe: string; descriptionDe: string; course: string; courseDe: string; words: number; pictures: number;
 }
 
 export function loadDeck(id: string): WordList | null {
@@ -79,7 +83,7 @@ export function listDecks(): DeckInfo[] {
       const id = f.slice(0, -4);
       const d = loadDeck(id)!;
       return {
-        id, title: d.title, description: d.description, titleDe: d.titleDe, descriptionDe: d.descriptionDe, course: d.course,
+        id, title: d.title, description: d.description, titleDe: d.titleDe, descriptionDe: d.descriptionDe, course: d.course, courseDe: d.courseDe,
         words: d.entries.length, pictures: d.entries.filter((e) => e.picture).length,
       };
     });

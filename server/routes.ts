@@ -558,9 +558,11 @@ export function registerRoutes(app: FastifyInstance, feedbackUrl = '') {
     if (courseId) {
       if (!userCourses(req.user.id, courseId).length) return reply.code(400).send({ error: 'Pick a course' });
     } else {
-      const existing = db.prepare('SELECT id FROM courses WHERE user_id = ? AND name = ?').get(req.user.id, deck.course) as { id: number } | undefined;
+      const german = JSON.parse(req.user.settings || '{}').language !== 'en';
+      const name = (german && deck.courseDe) || deck.course;
+      const existing = db.prepare('SELECT id FROM courses WHERE user_id = ? AND name IN (?, ?)').get(req.user.id, name, deck.course) as { id: number } | undefined;
       courseId = existing?.id ?? Number(
-        db.prepare('INSERT INTO courses (user_id, name, color, new_per_day) VALUES (?, ?, ?, 20)').run(req.user.id, deck.course, '#c8102e').lastInsertRowid,
+        db.prepare('INSERT INTO courses (user_id, name, color, new_per_day) VALUES (?, ?, ?, 20)').run(req.user.id, name, '#c8102e').lastInsertRowid,
       );
     }
     return { courseId, ...importWords(req.user.id, courseId, deck.entries) };
