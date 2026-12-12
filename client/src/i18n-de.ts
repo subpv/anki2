@@ -86,6 +86,7 @@ export const de: Record<string, string> = {
   'Solve for': 'Auflösen nach', 'Rearranged formula (LaTeX)': 'Umgestellte Formel (LaTeX)', 'Remove rearrangement': 'Umstellung entfernen', 'Rearrangement': 'Umstellung',
   'Notes: assumptions, when it applies (optional)': 'Notizen: Annahmen, wann sie gilt (optional)', 'Prompt': 'Aufgabe',
   'Write a debounce routine for a push button read every 1 ms.': 'Schreibe eine Entprell-Routine für einen Taster, der jede Millisekunde gelesen wird.',
+  'Android app': 'Android-App', 'Updates come through the BrochStore (store.maidev.dk).': 'Updates kommen über den BrochStore (store.maidev.dk).',
   'Language': 'Sprache', 'Explanation (optional)': 'Erklärung (optional)', 'What is derived': 'Was wird hergeleitet',
   'Derive the transfer function of a mass–spring–damper system.': 'Leite die Übertragungsfunktion eines Feder-Masse-Dämpfer-Systems her.',
   'Steps (the first is shown as the starting point)': 'Schritte (der erste wird als Ausgangspunkt gezeigt)', 'Step {n}': 'Schritt {n}', 'Remove step': 'Schritt entfernen',

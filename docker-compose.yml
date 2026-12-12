@@ -2,7 +2,7 @@
 # Fill in the two values marked CHANGE.
 services:
   card:
-    # Built on GitHub and copied to Gitea on every push to main.
+    # Built by Gitea (git.maidev.dk/marlo/card) for every release tag v1.2.3.
     image: git.maidev.dk/marlo/card:latest
     container_name: card
     restart: unless-stopped

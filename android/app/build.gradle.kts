@@ -13,11 +13,13 @@ android {
     compileSdk = 35
 
     defaultConfig {
+        // Never change the applicationId: installed apps and the BrochStore know the app by it.
         applicationId = "dk.maidev.card"
         minSdk = 23
         targetSdk = 35
-        versionCode = ((findProperty("versionCode") as String?) ?: "1").toInt()
-        versionName = (findProperty("versionName") as String?) ?: "1.0"
+        // Set by the release workflow from the Git tag: v1.2.3 -> name "1.2.3", code 1*10000 + 2*100 + 3 = 10203.
+        versionCode = (System.getenv("APP_VERSION_CODE") ?: "1").toInt()
+        versionName = System.getenv("APP_VERSION_NAME") ?: "0.0.0-dev"
         manifestPlaceholders["hostName"] = cardHost
         resValue("string", "launch_url", launchUrl)
         resValue(
@@ -26,15 +28,16 @@ android {
         )
     }
 
-    // The release key comes from environment variables (GitHub secrets in CI), never from the repository.
-    val keystore = System.getenv("CARD_KEYSTORE")
+    // The release key comes from environment variables (Gitea secrets in the release workflow), never from
+    // the repository. The key password is the same as the keystore password.
+    val keystore = System.getenv("ANDROID_KEYSTORE_FILE")?.takeIf { it.isNotBlank() }
     signingConfigs {
         if (keystore != null) {
             create("release") {
                 storeFile = file(keystore)
-                storePassword = System.getenv("CARD_KEYSTORE_PASSWORD")
-                keyAlias = System.getenv("CARD_KEY_ALIAS") ?: "card"
-                keyPassword = System.getenv("CARD_KEY_PASSWORD") ?: System.getenv("CARD_KEYSTORE_PASSWORD")
+                storePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("ANDROID_KEY_ALIAS")
+                keyPassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
             }
         }
     }

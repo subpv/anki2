@@ -1,0 +1,19 @@
+name: ci
+
+# Type check, build and tests on every push and pull request. Releases (app + server image) come from
+# store-release.yml when a version tag is pushed.
+on:
+  push:
+    branches: ['**']
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    container: node:22-bookworm
+    steps:
+      - uses: https://gitea.com/actions/checkout@v4
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run build
+      - run: npm test
