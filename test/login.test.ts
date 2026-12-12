@@ -5,7 +5,7 @@ import { startServer, type Server } from './helpers.ts';
 let srv: Server;
 let coded: Server;
 before(async () => {
-  srv = await startServer(18083, { NODE_ENV: 'production', APP_URL: 'http://127.0.0.1:18083' });
+  srv = await startServer(18083, { NODE_ENV: 'production', APP_URL: 'http://127.0.0.1:18083', ANDROID_CERT_SHA256: '21:7b:ba:8e:89:90:1f:21:35:86:b6:53:fd:a4:0b:b6:d5:3b:48:d4:2c:1d:70:78:ef:d3:5e:ef:ab:1d:70:d5' });
   coded = await startServer(18084, { NODE_ENV: 'production', APP_URL: 'http://127.0.0.1:18084', SIGNUP_CODE: 'letmein' });
 });
 after(() => { srv.stop(); coded.stop(); });
@@ -119,6 +119,8 @@ test('the Android app link file and the icons are public', async () => {
   assert.equal(r.status, 200);
   const [link] = await r.json();
   assert.equal(link.target.package_name, 'dk.maidev.card');
+  assert.deepEqual(link.target.sha256_cert_fingerprints, ['21:7b:ba:8e:89:90:1f:21:35:86:b6:53:fd:a4:0b:b6:d5:3b:48:d4:2c:1d:70:78:ef:d3:5e:ef:ab:1d:70:d5'.toUpperCase()]);
+  assert.equal((await fetch(coded.url + '/.well-known/assetlinks.json')).status, 404, 'no key configured: no app linked');
   assert.match(link.target.sha256_cert_fingerprints[0], /^([0-9A-F]{2}:){31}[0-9A-F]{2}$/);
   for (const f of ['/favicon.svg', '/icon-512.png', '/icon-maskable-512.png', '/manifest.webmanifest']) {
     assert.equal((await fetch(srv.url + f, { redirect: 'manual' })).status, 200, f);

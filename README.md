@@ -115,8 +115,8 @@ The app version comes from the tag: `v1.2.3` is version name `1.2.3` and version
 `android/` is a Trusted Web Activity: it opens `https://card.maidev.dk` full-screen in Chrome, so the
 app always shows the current site and needs a new release only when its icon or name changes.
 Its package name is `dk.maidev.card` and must never change. The server announces the app's
-signing key in `/.well-known/assetlinks.json` (the release workflow passes the fingerprint into the
-image; `ANDROID_CERT_SHA256` in the compose file overrides it). Updates reach the phones through
+signing key in `/.well-known/assetlinks.json` (the release workflow passes the new key's fingerprint into
+the image; `ANDROID_CERT_SHA256` in the compose file overrides it; without one, no app is linked). Updates reach the phones through
 the BrochStore.
 
 ### Configuration
