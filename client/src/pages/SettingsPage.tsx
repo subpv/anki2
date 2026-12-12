@@ -171,6 +171,11 @@ export function SettingsPage() {
           )}
         </div>
       </div>
+
+      <h2>{t('Android app')}</h2>
+      <div className="panel pad">
+        <p className="muted" style={{ margin: 0 }}>{t('Updates come through the BrochStore (store.maidev.dk).')}</p>
+      </div>
     </div>
   );
 }

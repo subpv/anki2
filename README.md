@@ -86,18 +86,38 @@ a word) wait until the next day.
 3. **App**: Apps → Discover Apps → ⋮ → *Install via YAML*, paste [`docker-compose.yml`](docker-compose.yml) and fill in the values marked `CHANGE`.
 4. Point your reverse proxy at port `8765`.
 
-The image is built by GitHub Actions on every push to `main` and pushed to `ghcr.io/subpv/anki2`
-and, when configured, to the Gitea registry at `git.maidev.dk/<owner>/card`:
+The code lives at https://git.maidev.dk/marlo/card. Every release tag (`v1.2.3`) runs
+[`.gitea/workflows/store-release.yml`](.gitea/workflows/store-release.yml), which
+- builds the signed Android app and attaches it to the Gitea release, where the
+  [BrochStore](https://store.maidev.dk) picks it up (name, description, icon and screenshots come from `store/`),
+- builds the server image and pushes it to `git.maidev.dk/marlo/card:latest` and `:1.2.3`.
 
-1. In Gitea: Settings → Applications → generate a token with **package: Read and Write** and
-   **repository: Read and Write** (the code is copied to `git.maidev.dk/<owner>/card` as well).
-2. In GitHub: repository Settings → Secrets and variables → Actions:
-   - variable `GITEA_USER` = your Gitea username (and optionally `GITEA_OWNER` for an organisation),
-   - secret `GITEA_TOKEN` = the token.
-3. Re-run the latest "Build image" workflow (Actions → Build image → Run workflow) or push to `main`.
-
-TrueNAS then pulls `git.maidev.dk/<owner>/card:latest`. If the Gitea package is private, log the
+TrueNAS then pulls `git.maidev.dk/marlo/card:latest`. If the Gitea package is private, log the
 server in once with `sudo docker login git.maidev.dk` (a token with package: Read).
+Tests run on every push ([`.gitea/workflows/ci.yml`](.gitea/workflows/ci.yml)).
+
+The workflow uses the Gitea user secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`,
+`ANDROID_KEY_ALIAS` and `RELEASE_TOKEN`. The release notes are the tag message:
+
+```bash
+git tag -a v1.0.0 -m "- what is new"
+```
+
+```bash
+git push origin v1.0.0
+```
+
+The app version comes from the tag: `v1.2.3` is version name `1.2.3` and version code
+`1*10000 + 2*100 + 3 = 10203`.
+
+## Android app
+
+`android/` is a Trusted Web Activity: it opens `https://card.maidev.dk` full-screen in Chrome, so the
+app always shows the current site and needs a new release only when its icon or name changes.
+Its package name is `dk.maidev.card` and must never change. The server announces the app's
+signing key in `/.well-known/assetlinks.json` (the release workflow passes the fingerprint into the
+image; `ANDROID_CERT_SHA256` in the compose file overrides it). Updates reach the phones through
+the BrochStore.
 
 ### Configuration
 
@@ -111,6 +131,7 @@ server in once with `sudo docker login git.maidev.dk` (a token with package: Rea
 | `SIGNUP_CODE` | Optional invitation code needed to create an account. |
 | `TZ` | Time zone. A study day ends at 04:00 local time. |
 | `DATA_DIR` | Where the SQLite database and images live (`/data` in the image). |
+| `ANDROID_CERT_SHA256` | Optional. SHA-256 fingerprint(s) of the Android app's signing key, comma-separated. Set by the release image. |
 
 **Backup**: everything is in the `/data` volume (`card.db` plus `media/`). Snapshot the dataset.
 
@@ -143,6 +164,9 @@ login flow against a stub identity provider.
 - `server/` Fastify API, SQLite, FSRS scheduling (`ts-fsrs`), OpenID login, Anki import
 - `client/` React app (Vite)
 - `shared/` types and the numeric/unit checker used by both
+- `android/` the Android app (Trusted Web Activity)
+- `store/` name, description, icon and screenshots for the BrochStore
+- `.gitea/workflows/` tests, and the release build for tags `v*`
 
 ## Security
 

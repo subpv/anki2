@@ -1,5 +1,7 @@
 name: Android app
 
+# Only until the move to Gitea; delete .github/ afterwards (.gitea/workflows/store-release.yml replaces it).
+
 # The app opens the Card website, so it only needs a new build when something in android/ changes.
 on:
   push:
@@ -18,24 +20,24 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-      - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.14.3'
       - name: Signing key
         env:
           KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
         run: |
           if [ -n "$KEYSTORE_B64" ]; then
             echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/card.jks"
-            echo "CARD_KEYSTORE=$RUNNER_TEMP/card.jks" >> "$GITHUB_ENV"
+            echo "ANDROID_KEYSTORE_FILE=$RUNNER_TEMP/card.jks" >> "$GITHUB_ENV"
           else
             echo "::warning::ANDROID_KEYSTORE_B64 is not set: building an unsigned APK, which cannot be installed."
           fi
       - name: Build
         working-directory: android
         env:
-          CARD_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-        run: gradle --no-daemon assembleRelease -PversionCode=${{ github.run_number }} -PversionName=1.${{ github.run_number }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: card
+          APP_VERSION_CODE: ${{ github.run_number }}
+          APP_VERSION_NAME: 0.0.${{ github.run_number }}
+        run: ./gradlew --no-daemon assembleRelease
       - uses: actions/upload-artifact@v4
         with:
           name: card-android

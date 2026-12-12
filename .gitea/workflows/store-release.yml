@@ -1,0 +1,86 @@
+name: store-release
+
+# Runs when a version tag is pushed, e.g.  git tag -a v1.2.3 -m "- what is new"  then  git push origin v1.2.3
+# Builds the signed Android app, attaches it to the Gitea release (the BrochStore picks it up from there)
+# and puts the server image into Gitea's registry.
+on:
+  push:
+    tags: ['v*']
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    # Trixie, not bookworm: bookworm has no openjdk-21 package.
+    container: node:22-trixie
+    defaults:
+      run:
+        shell: bash
+    env:
+      APP_DIR: .                          # the Android project is in ./android
+      BROCH: https://git.maidev.dk/marlo/BrochStore/raw/branch/main/scripts
+    outputs:
+      cert: ${{ steps.build.outputs.cert }}
+    steps:
+      - uses: https://gitea.com/actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: Java, Android-SDK, Hilfsskripte
+        env:
+          GITEA_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+        run: |
+          apt-get update -qq && apt-get install -y -qq openjdk-21-jdk-headless unzip jq > /dev/null
+          for s in setup-android-sdk.sh gitea-release.sh; do
+            curl -sfL -H "Authorization: token $GITEA_TOKEN" -o "$RUNNER_TEMP/$s" "$BROCH/$s"
+          done
+          bash "$RUNNER_TEMP/setup-android-sdk.sh"
+      - name: Signierte APK bauen
+        id: build
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          TAG: ${{ gitea.ref_name }}
+        run: |
+          printf '%s' "$KEYSTORE_BASE64" | tr -d ' \r\n' | base64 -d > "$RUNNER_TEMP/release.jks" || true
+          echo "Schlüssel-Prüfsumme: $(sha256sum "$RUNNER_TEMP/release.jks" | cut -c1-16)"
+          keytool -list -keystore "$RUNNER_TEMP/release.jks" -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias "$ANDROID_KEY_ALIAS" > /dev/null \
+            || { echo "::error::Schlüssel unvollständig, Passwort oder Alias falsch"; exit 1; }
+          # The certificate fingerprint is public; the server announces it in /.well-known/assetlinks.json.
+          cert=$(keytool -list -v -keystore "$RUNNER_TEMP/release.jks" -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias "$ANDROID_KEY_ALIAS" | sed -n 's/^[[:space:]]*SHA256: //p' | head -1)
+          echo "Zertifikat SHA-256: $cert"
+          echo "cert=$cert" >> "$GITHUB_OUTPUT"
+          v="${TAG#v}"
+          [[ "${v%%-*}" =~ ^[0-9]+\.[0-9]+(\.[0-9]+)?$ ]] || { echo "::error::Tag $TAG ist keine Version wie v1.2.3"; exit 1; }
+          IFS=. read -r a b c <<< "${v%%-*}"
+          export APP_VERSION_NAME="$v" APP_VERSION_CODE=$(( a*10000 + b*100 + ${c:-0} ))
+          echo "Version $APP_VERSION_NAME, versionCode $APP_VERSION_CODE"
+          export ANDROID_KEYSTORE_FILE="$RUNNER_TEMP/release.jks"
+          cd "$APP_DIR/android" && ./gradlew assembleRelease --no-daemon
+          rm -f "$RUNNER_TEMP/release.jks"
+      - name: Ans Gitea-Release hängen
+        env:
+          GITEA_API: ${{ gitea.server_url }}/api/v1/repos/${{ gitea.repository }}
+          GITEA_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+          TAG: ${{ gitea.ref_name }}
+          NAME: ${{ gitea.event.repository.name }}
+        # Only the one universal APK is attached.
+        run: bash "$RUNNER_TEMP/gitea-release.sh" "$TAG" "$APP_DIR/android/app/build/outputs/apk/release/app-release.apk" "$NAME-${TAG#v}.apk"
+
+  image:
+    needs: apk
+    runs-on: ubuntu-latest
+    steps:
+      - uses: https://gitea.com/actions/checkout@v4
+      - name: Server-Image bauen und in Giteas Registry legen
+        env:
+          TOKEN: ${{ secrets.RELEASE_TOKEN }}
+          SERVER: ${{ gitea.server_url }}
+          REPO: ${{ gitea.repository }}
+          ACTOR: ${{ gitea.actor }}
+          TAG: ${{ gitea.ref_name }}
+          ANDROID_CERT: ${{ needs.apk.outputs.cert }}
+        run: |
+          host="${SERVER#*://}"; host="${host%%/*}"
+          image="$host/$(echo "$REPO" | tr '[:upper:]' '[:lower:]')"
+          echo "$TOKEN" | docker login "$host" -u "$ACTOR" --password-stdin
+          docker build --build-arg ANDROID_CERT_SHA256="$ANDROID_CERT" -t "$image:latest" -t "$image:${TAG#v}" .
+          docker push "$image:latest" && docker push "$image:${TAG#v}"

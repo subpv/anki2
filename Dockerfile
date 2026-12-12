@@ -7,7 +7,10 @@ COPY . .
 RUN npm run build && npm prune --omit=dev
 
 FROM node:22-bookworm-slim
-ENV NODE_ENV=production DATA_DIR=/data PORT=8080
+# Fingerprint of the Android app's signing key (public, not a secret). The release workflow passes it so
+# /.well-known/assetlinks.json names the right key; ANDROID_CERT_SHA256 in the compose file overrides it.
+ARG ANDROID_CERT_SHA256=""
+ENV NODE_ENV=production DATA_DIR=/data PORT=8080 ANDROID_CERT_SHA256=$ANDROID_CERT_SHA256
 WORKDIR /app
 COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/dist ./dist
