@@ -8,7 +8,8 @@ export default defineConfig({
   root: 'client',
   plugins: [react()],
   define: {
-    __APP_VERSION__: JSON.stringify(pkg.version),
+    // The release workflow sets APP_VERSION from the Git tag (v1.2.3 -> 1.2.3).
+    __APP_VERSION__: JSON.stringify(process.env.APP_VERSION || pkg.version),
     __BUILD_DATE__: JSON.stringify(new Date().toISOString()),
   },
   build: { outDir: '../dist/client', emptyOutDir: true, chunkSizeWarningLimit: 2500 },
